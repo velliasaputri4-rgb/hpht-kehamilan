@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator HPHT & Masa Subur</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe4f1 25%, #ffd4e9 50%, #e7c6ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Container */
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(219, 112, 147, 0.2);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header-icon {
+            font-size: 64px;
+            margin-bottom: 12px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .header h1 {
+            color: #d91e6f;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #9ca3af;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* Input Section */
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #374151;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #f472b6;
+        }
+
+        input[type="date"],
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            border: 2px solid #fce7f3;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            background: white;
+            color: #374151;
+        }
+
+        input[type="date"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #f472b6;
+            box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.1);
+        }
+
+        .input-hint {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            flex: 1;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #fce7f3;
+            color: #d946ef;
+        }
+
+        .btn-reset:hover {
+            background: #fbcfe8;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        button.loading .btn-text {
+            opacity: 0;
+        }
+
+        button.loading .loading {
+            display: block;
+        }
+
+        /* Error Message */
+        .error-message {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 14px;
+            animation: shake 0.5s ease;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Results Section */
+        .results {
+            display: none;
+            margin-top: 30px;
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Result Cards */
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .result-grid.pregnancy-mode {
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #fdf4ff 0%, #fae8ff 100%);
+            border: 2px solid #f3e8ff;
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            animation: slideInCard 0.6s ease-out backwards;
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(217, 70, 239, 0.15);
+        }
+
+        @keyframes slideInCard {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card:nth-child(1) { animation-delay: 0.1s; }
+        .result-card:nth-child(2) { animation-delay: 0.2s; }
+        .result-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .result-card-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .result-card-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #9333ea;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-card-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #581c87;
+            margin-bottom: 4px;
+        }
+
+        .result-card-subtitle {
+            font-size: 12px;
+            color: #a855f7;
+            font-weight: 500;
+        }
+
+        /* Detailed Timeline */
+        .timeline-section {
+            background: white;
+            border: 2px solid #fce7f3;
+            border-radius: 16px;
+            padding: 24px;
+            animation: slideInCard 0.6s ease-out backwards;
+            animation-delay: 0.4s;
+        }
+
+        .timeline-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .timeline-header-icon {
+            font-size: 28px;
+        }
+
+        .timeline-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #d91e6f;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            background: #fef3f9;
+            border-left: 4px solid #f472b6;
+        }
+
+        .timeline-item:hover {
+            background: #fce7f3;
+            transform: translateX(4px);
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-icon {
+            font-size: 24px;
+            min-width: 24px;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #d946ef;
+            margin-bottom: 4px;
+        }
+
+        .timeline-date {
+            font-size: 16px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 2px;
+        }
+
+        .timeline-desc {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, #e0f2fe 0%, #ddd6fe 100%);
+            border: 2px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 20px;
+            animation: slideInCard 0.6s ease-out backwards;
+            animation-delay: 0.5s;
+        }
+
+        .info-box-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .info-box-icon {
+            font-size: 20px;
+        }
+
+        .info-box-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        .info-box-text {
+            font-size: 13px;
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .header-icon {
+                font-size: 48px;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-icon">🌸</div>
+            <h1>Kalkulator HPHT & Masa Subur</h1>
+            <p>Hitung perkiraan masa subur dan ovulasi Anda</p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <div class="input-group">
+                <label for="hphtDate">Hari Pertama Haid Terakhir (HPHT)</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">📅</span>
+                    <input 
+                        type="date" 
+                        id="hphtDate"
+                    >
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="cycleLength">Lama Siklus Haid (hari)</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔄</span>
+                    <input 
+                        type="number" 
+                        id="cycleLength"
+                        value="28"
+                        min="21"
+                        max="35"
+                    >
+                </div>
+                <span class="input-hint">Rata-rata siklus normal: 21-35 hari (default: 28 hari)</span>
+            </div>
+
+            <div class="input-group">
+                <label>
+                    <input type="checkbox" id="pregnancyMode" style="margin-right: 8px;">
+                    <span style="color: #374151; font-weight: 600;">Hitung juga perkiraan kehamilan (HPL)</span>
+                </label>
+                <span class="input-hint">Centang jika sudah hamil untuk menghitung usia kehamilan & HPL</span>
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                Mohon lengkapi semua data yang diperlukan
+            </div>
+
+            <div class="button-group">
+                <button class="btn-calculate" id="calculateBtn">
+                    <span class="btn-text">Hitung Masa Subur</span>
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </button>
+                <button class="btn-reset" id="resetBtn">Reset</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results" id="results">
+            <!-- Result Cards -->
+            <div class="result-grid" id="resultGrid">
+                <div class="result-card">
+                    <div class="result-card-icon">🌺</div>
+                    <div class="result-card-title">Perkiraan Ovulasi</div>
+                    <div class="result-card-value" id="ovulationDate">-</div>
+                    <div class="result-card-subtitle">Hari paling subur</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-card-icon">💖</div>
+                    <div class="result-card-title">Masa Subur</div>
+                    <div class="result-card-value" id="fertilePeriod">-</div>
+                    <div class="result-card-subtitle">Periode optimal</div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-card-icon">📆</div>
+                    <div class="result-card-title">Haid Berikutnya</div>
+                    <div class="result-card-value" id="nextPeriod">-</div>
+                    <div class="result-card-subtitle">Perkiraan tanggal</div>
+                </div>
+
+                <!-- Pregnancy Cards (Hidden by default) -->
+                <div class="result-card" id="pregnancyAgeCard" style="display: none;">
+                    <div class="result-card-icon">👶</div>
+                    <div class="result-card-title">Usia Kehamilan</div>
+                    <div class="result-card-value" id="pregnancyAge">-</div>
+                    <div class="result-card-subtitle">Minggu & hari</div>
+                </div>
+
+                <div class="result-card" id="trimesterCard" style="display: none;">
+                    <div class="result-card-icon">📊</div>
+                    <div class="result-card-title">Trimester</div>
+                    <div class="result-card-value" id="trimester">-</div>
+                    <div class="result-card-subtitle">Fase kehamilan</div>
+                </div>
+
+                <div class="result-card" id="hplCard" style="display: none;">
+                    <div class="result-card-icon">🍼</div>
+                    <div class="result-card-title">HPL (Hari Perkiraan Lahir)</div>
+                    <div class="result-card-value" id="hpl">-</div>
+                    <div class="result-card-subtitle">Naegele's Rule</div>
+                </div>
+            </div>
+
+            <!-- Detailed Timeline -->
+            <div class="timeline-section">
+                <div class="timeline-header">
+                    <span class="timeline-header-icon">📋</span>
+                    <h3>Detail Kalender Siklus</h3>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-icon">🩸</span>
+                    <div class="timeline-content">
+                        <div class="timeline-label">HPHT (Hari Pertama Haid Terakhir)</div>
+                        <div class="timeline-date" id="hphtDisplay">-</div>
+                        <div class="timeline-desc">Awal siklus menstruasi</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-icon">🌸</span>
+                    <div class="timeline-content">
+                        <div class="timeline-label">Awal Masa Subur</div>
+                        <div class="timeline-date" id="fertileStart">-</div>
+                        <div class="timeline-desc">Kemungkinan kehamilan mulai meningkat</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-icon">⭐</span>
+                    <div class="timeline-content">
+                        <div class="timeline-label">Puncak Masa Subur (Ovulasi)</div>
+                        <div class="timeline-date" id="ovulationDisplay">-</div>
+                        <div class="timeline-desc">Peluang kehamilan tertinggi</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-icon">🌺</span>
+                    <div class="timeline-content">
+                        <div class="timeline-label">Akhir Masa Subur</div>
+                        <div class="timeline-date" id="fertileEnd">-</div>
+                        <div class="timeline-desc">Kemungkinan kehamilan menurun</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-icon">📅</span>
+                    <div class="timeline-content">
+                        <div class="timeline-label">Perkiraan Haid Berikutnya</div>
+                        <div class="timeline-date" id="nextPeriodDisplay">-</div>
+                        <div class="timeline-desc">Awal siklus menstruasi baru</div>
+                    </div>
+                </div>
+
+                <!-- Pregnancy Timeline (Hidden by default) -->
+                <div class="timeline-item" id="hplTimeline" style="display: none;">
+                    <span class="timeline-icon">🍼</span>
+                    <div class="timeline-content">
+                        <div class="timeline-label">HPL (Hari Perkiraan Lahir)</div>
+                        <div class="timeline-date" id="hplTimeline">-</div>
+                        <div class="timeline-desc">Perkiraan kelahiran bayi (40 minggu dari HPHT)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <div class="info-box-header">
+                    <span class="info-box-icon">ℹ️</span>
+                    <span class="info-box-title">Catatan Penting</span>
+                </div>
+                <div class="info-box-text">
+                    Hasil perhitungan ini adalah <strong>perkiraan</strong> berdasarkan siklus menstruasi dan metode Naegele's Rule untuk HPL. Setiap wanita memiliki siklus yang berbeda-beda dan perkembangan kehamilan dapat bervariasi. Untuk informasi lebih akurat dan pemeriksaan kehamilan yang tepat, konsultasikan dengan dokter atau bidan Anda.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ambil elemen DOM
+        const hphtDateInput = document.getElementById('hphtDate');
+        const cycleLengthInput = document.getElementById('cycleLength');
+        const pregnancyModeCheckbox = document.getElementById('pregnancyMode');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const results = document.getElementById('results');
+        const errorMessage = document.getElementById('errorMessage');
+        const resultGrid = document.getElementById('resultGrid');
+
+        // Set max date untuk input HPHT (tidak boleh lebih dari hari ini)
+        const today = new Date();
+        const todayString = today.toISOString().split('T')[0];
+        hphtDateInput.setAttribute('max', todayString);
+
+        // Fungsi untuk format tanggal ke Bahasa Indonesia
+        function formatDateIndonesian(date) {
+            const months = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            
+            const day = date.getDate();
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            
+            return `${day} ${month} ${year}`;
+        }
+
+        // Fungsi untuk format tanggal pendek
+        function formatDateShort(date) {
+            const day = date.getDate();
+            const month = date.getMonth() + 1;
+            const year = date.getFullYear();
+            
+            return `${day}/${month}/${year}`;
+        }
+
+        // Fungsi untuk menambah hari ke tanggal
+        function addDays(date, days) {
+            const result = new Date(date);
+            result.setDate(result.getDate() + days);
+            return result;
+        }
+
+        // Fungsi untuk menghitung selisih hari antara dua tanggal
+        function daysBetween(date1, date2) {
+            const oneDay = 24 * 60 * 60 * 1000;
+            return Math.round((date2 - date1) / oneDay);
+        }
+
+        // Fungsi untuk menghitung HPL menggunakan Naegele's Rule
+        // HPL = HPHT + 7 hari - 3 bulan + 1 tahun (atau HPHT + 280 hari)
+        function calculateHPL(hphtDate) {
+            return addDays(hphtDate, 280); // 40 minggu = 280 hari
+        }
+
+        // Fungsi untuk menghitung usia kehamilan dalam minggu dan hari
+        function calculatePregnancyAge(hphtDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const days = daysBetween(hphtDate, today);
+            const weeks = Math.floor(days / 7);
+            const remainingDays = days % 7;
+            
+            return {
+                totalDays: days,
+                weeks: weeks,
+                days: remainingDays
+            };
+        }
+
+        // Fungsi untuk menentukan trimester
+        function getTrimester(weeks) {
+            if (weeks <= 13) return 'Trimester 1';
+            if (weeks <= 27) return 'Trimester 2';
+            if (weeks <= 40) return 'Trimester 3';
+            return 'Post-term';
+        }
+
+        // Fungsi untuk menghitung masa subur dan ovulasi
+        function calculateFertility(hphtDate, cycleLength) {
+            // Perkiraan ovulasi: 14 hari sebelum haid berikutnya
+            const ovulationDay = cycleLength - 14;
+            const ovulationDate = addDays(hphtDate, ovulationDay);
+            
+            // Masa subur: 5 hari sebelum ovulasi sampai 1 hari setelah ovulasi
+            const fertileStartDate = addDays(ovulationDate, -5);
+            const fertileEndDate = addDays(ovulationDate, 1);
+            
+            // Haid berikutnya
+            const nextPeriodDate = addDays(hphtDate, cycleLength);
+            
+            return {
+                ovulation: ovulationDate,
+                fertileStart: fertileStartDate,
+                fertileEnd: fertileEndDate,
+                nextPeriod: nextPeriodDate
+            };
+        }
+
+        // Fungsi untuk menampilkan hasil
+        function displayResults(hphtDate, calculations, isPregnancyMode) {
+            // Show/hide pregnancy cards based on mode
+            const pregnancyCards = ['pregnancyAgeCard', 'trimesterCard', 'hplCard'];
+            const hplTimelineItem = document.getElementById('hplTimeline');
+            
+            if (isPregnancyMode) {
+                resultGrid.classList.add('pregnancy-mode');
+                pregnancyCards.forEach(id => {
+                    document.getElementById(id).style.display = 'block';
+                });
+                if (hplTimelineItem) {
+                    hplTimelineItem.style.display = 'flex';
+                }
+                
+                // Calculate and display pregnancy data
+                const pregnancyAge = calculatePregnancyAge(hphtDate);
+                const hplDate = calculateHPL(hphtDate);
+                const trimester = getTrimester(pregnancyAge.weeks);
+                
+                document.getElementById('pregnancyAge').textContent = 
+                    `${pregnancyAge.weeks} minggu ${pregnancyAge.days} hari`;
+                document.getElementById('trimester').textContent = trimester;
+                document.getElementById('hpl').textContent = formatDateShort(hplDate);
+                
+                // Update timeline HPL
+                const hplTimelineDate = hplTimelineItem.querySelector('.timeline-date');
+                if (hplTimelineDate) {
+                    hplTimelineDate.textContent = formatDateIndonesian(hplDate);
+                }
+            } else {
+                resultGrid.classList.remove('pregnancy-mode');
+                pregnancyCards.forEach(id => {
+                    document.getElementById(id).style.display = 'none';
+                });
+                if (hplTimelineItem) {
+                    hplTimelineItem.style.display = 'none';
+                }
+            }
+            
+            // Update result cards
+            document.getElementById('ovulationDate').textContent = formatDateShort(calculations.ovulation);
+            document.getElementById('fertilePeriod').textContent = 
+                `${formatDateShort(calculations.fertileStart)} - ${formatDateShort(calculations.fertileEnd)}`;
+            document.getElementById('nextPeriod').textContent = formatDateShort(calculations.nextPeriod);
+            
+            // Update timeline
+            document.getElementById('hphtDisplay').textContent = formatDateIndonesian(hphtDate);
+            document.getElementById('fertileStart').textContent = formatDateIndonesian(calculations.fertileStart);
+            document.getElementById('ovulationDisplay').textContent = formatDateIndonesian(calculations.ovulation);
+            document.getElementById('fertileEnd').textContent = formatDateIndonesian(calculations.fertileEnd);
+            document.getElementById('nextPeriodDisplay').textContent = formatDateIndonesian(calculations.nextPeriod);
+            
+            // Tampilkan hasil dengan animasi
+            results.classList.remove('show');
+            setTimeout(() => {
+                results.classList.add('show');
+            }, 50);
+        }
+
+        // Fungsi validasi input
+        function validateInput(hphtDate, cycleLength) {
+            if (!hphtDate) {
+                return { valid: false, message: 'Mohon masukkan tanggal HPHT' };
+            }
+            
+            const hphtDateObj = new Date(hphtDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (hphtDateObj > today) {
+                return { valid: false, message: 'Tanggal HPHT tidak boleh lebih dari hari ini' };
+            }
+            
+            if (!cycleLength || cycleLength < 21 || cycleLength > 35) {
+                return { valid: false, message: 'Lama siklus harus antara 21-35 hari' };
+            }
+            
+            return { valid: true };
+        }
+
+        // Event listener untuk tombol Hitung
+        calculateBtn.addEventListener('click', function() {
+            const hphtDate = hphtDateInput.value;
+            const cycleLength = parseInt(cycleLengthInput.value);
+            const isPregnancyMode = pregnancyModeCheckbox.checked;
+            
+            // Sembunyikan error message
+            errorMessage.classList.remove('show');
+            
+            // Validasi input
+            const validation = validateInput(hphtDate, cycleLength);
+            if (!validation.valid) {
+                errorMessage.textContent = validation.message;
+                errorMessage.classList.add('show');
+                return;
+            }
+            
+            // Tampilkan loading
+            calculateBtn.classList.add('loading');
+            
+            // Simulasi loading (untuk efek visual)
+            setTimeout(() => {
+                const hphtDateObj = new Date(hphtDate);
+                const calculations = calculateFertility(hphtDateObj, cycleLength);
+                displayResults(hphtDateObj, calculations, isPregnancyMode);
+                calculateBtn.classList.remove('loading');
+            }, 800);
+        });
+
+        // Event listener untuk tombol Reset
+        resetBtn.addEventListener('click', function() {
+            hphtDateInput.value = '';
+            cycleLengthInput.value = '28';
+            pregnancyModeCheckbox.checked = false;
+            results.classList.remove('show');
+            errorMessage.classList.remove('show');
+            hphtDateInput.focus();
+        });
+
+        // Event listener untuk Enter key
+        hphtDateInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateBtn.click();
+            }
+        });
+
+        cycleLengthInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateBtn.click();
+            }
+        });
+
+        // Hapus error saat user mulai mengisi
+        hphtDateInput.addEventListener('change', function() {
+            errorMessage.classList.remove('show');
+        });
+
+        cycleLengthInput.addEventListener('input', function() {
+            errorMessage.classList.remove('show');
+        });
+
+        // Focus pada input saat halaman dimuat
+        window.addEventListener('load', function() {
+            hphtDateInput.focus();
+        });
+    </script>
+</body>
+</html>
